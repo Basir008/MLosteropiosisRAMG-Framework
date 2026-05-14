@@ -1,0 +1,45 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix snomed: <http://snomed.info/id/> .
+@prefix bone: <http://osteoporosis.framework/ontology/bone#> .
+
+# SNOMED-CT Bone Density Concepts (subset relevant to osteoporosis)
+
+snomed:64859006 a owl:Class ;
+    rdfs:label "Osteoporosis (disorder)" ;
+    rdfs:comment "Systemic skeletal disease characterised by low bone mass and microarchitectural deterioration of bone tissue." .
+
+snomed:312894000 a owl:Class ;
+    rdfs:label "Osteopenia (finding)" ;
+    rdfs:comment "Bone mineral density T-score between -1.0 and -2.5 SD." ;
+    rdfs:subClassOf snomed:64859006 .
+
+snomed:57952006 a owl:Class ;
+    rdfs:label "Normal bone mineral density" ;
+    rdfs:comment "T-score above -1.0 SD." .
+
+snomed:125605004 a owl:Class ;
+    rdfs:label "Hip fracture risk" ;
+    rdfs:comment "10-year probability of hip fracture." .
+
+snomed:262965005 a owl:Class ;
+    rdfs:label "Vertebral fracture risk" ;
+    rdfs:comment "Risk of vertebral compression fracture." .
+
+snomed:73211009 a owl:Class ;
+    rdfs:label "Diabetes mellitus (disorder)" ;
+    rdfs:comment "Comorbidity associated with secondary osteoporosis." .
+
+snomed:34010009 a owl:Class ;
+    rdfs:label "Hyperthyroidism (disorder)" ;
+    rdfs:comment "Excess thyroid hormone accelerates bone resorption." .
+
+snomed:34713006 a owl:Class ;
+    rdfs:label "Vitamin D deficiency (disorder)" ;
+    rdfs:comment "25-OH vitamin D < 20 ng/mL; impairs calcium absorption." .
+
+snomed:5291005 a owl:Class ;
+    rdfs:label "Calcium inadequacy" ;
+    rdfs:comment "Calcium intake below recommended daily allowance for bone health." .

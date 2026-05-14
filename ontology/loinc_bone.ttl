@@ -1,0 +1,18 @@
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix loinc: <http://loinc.org/owl#> .
+
+# LOINC Laboratory Measurement Concepts (bone-relevant subset)
+
+loinc:48642-3 a owl:Class ;
+    rdfs:label "DXA femur neck [T-score] bone density" ;
+    rdfs:comment "LOINC code for DXA-derived T-score at femoral neck." .
+
+loinc:1989-3 a owl:Class ;
+    rdfs:label "25-hydroxyvitamin D3 [Mass/volume] in Serum or Plasma" ;
+    rdfs:comment "LOINC code for vitamin D laboratory measurement." .
+
+loinc:2160-0 a owl:Class ;
+    rdfs:label "Creatinine [Mass/volume] in Serum or Plasma" ;
+    rdfs:comment "LOINC proxy for calcium metabolism-related renal function assessment." .

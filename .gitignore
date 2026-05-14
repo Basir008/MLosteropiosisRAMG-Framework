@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data (large binary files — don't commit to git)
+data/raw/
+data/cache/
+*.npy
+*.pkl
+*.joblib
+combined_dataset.csv
+patient_texts.json
+kfold_splits.json
+
+# Model checkpoints (large binaries)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+swa_model.pt
+
+# MLflow / experiment artefacts
+mlruns/
+mlartifacts/
+
+# Outputs (generated at runtime — track structure only)
+outputs/**/*.png
+outputs/**/*.json
+outputs/**/*.csv
+outputs/**/*.html
+!outputs/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kaggle credentials
+kaggle.json
+*.json.bak

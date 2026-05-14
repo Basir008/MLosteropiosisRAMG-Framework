@@ -1,0 +1,151 @@
+project:
+  name: osteoporosis_multimodal_xai
+  version: "1.0"
+  seed: 42
+
+model:
+  # Vision — Swin-Tiny with gradient checkpointing
+  backbone: swin_tiny_patch4_window7_224
+  backbone_pretrained: true
+  backbone_freeze_stages: [0, 1]
+  backbone_unfreeze_epoch: 10
+  vision_embed_dim: 768
+  radiomics_dim: 107
+  vision_proj_dim: 512
+
+  # Clinical text — DistilBERT (NOT full BERT, VRAM constraint)
+  bert_model: distilbert-base-uncased
+  bert_max_length: 128
+  bert_unfreeze_epoch: 10
+  bert_unfreeze_layers: 2
+  bert_out_dim: 256
+
+  # Tabular
+  tabular_input_dim: 12
+  tabular_hidden: [64, 128, 256]
+  tabular_out_dim: 256
+
+  # KG — FastRGCNConv + num_bases for T4 VRAM compatibility
+  kg_node_dim: 64
+  kg_hidden_dim: 256
+  kg_out_dim: 256
+  kg_num_relations: 12
+  kg_num_layers: 3
+  kg_num_bases: 6          # basis decomposition halves R-GCN params
+  kg_num_nodes: 18         # 18 nodes (includes FRAX + AgingRisk)
+  kg_edge_dropout: 0.1
+
+  # Fusion
+  fusion_dim: 512
+  fusion_heads: 8
+  fusion_layers: 2
+  fusion_dropout: 0.1
+  modality_dropout_prob: 0.2
+
+  # Heads
+  num_classes: 3
+  head_hidden: 256
+  head_dropout: 0.3
+
+training:
+  epochs: 100
+  ablation_epochs: 40
+  batch_size: 12            # 12 not 16 — T4 16GB VRAM constraint
+  num_workers: 2
+  pin_memory: true
+  gradient_checkpointing: true
+  mixed_precision: true
+  grad_clip: 1.0
+  early_stopping_patience: 15
+  ablation_patience: 8
+  backbone_unfreeze_epoch: 10
+  swa_start_epoch: 70
+  mc_dropout_passes: 50
+  tta_augments: 8
+
+  optimizer:
+    type: adamw
+    backbone_lr: 1.0e-5
+    bert_lr: 5.0e-6
+    new_layers_lr: 1.0e-4
+    weight_decay: 1.0e-4
+
+  scheduler:
+    type: cosine_warm_restarts
+    T_0: 20
+    T_mult: 2
+    eta_min: 1.0e-6
+
+  loss:
+    ordinal_weight: 0.50
+    focal_weight: 0.40
+    consistency_weight: 0.10
+    regression_weight: 0.30
+    real_clinical_reg_weight: 1.0
+    synthetic_clinical_reg_weight: 0.40
+    focal_gamma: 2.0
+    focal_alpha: [0.25, 0.35, 0.40]
+    huber_delta: 0.5
+    label_smoothing: 0.1
+    class_weights: [1.0, 1.2, 1.5]
+
+  augmentation:
+    rotate_degrees: 12
+    flip_prob: 0.5
+    zoom_min: 0.85
+    zoom_max: 1.15
+    noise_prob: 0.2
+    noise_std: 0.05
+    contrast_prob: 0.3
+    gamma_range: [0.7, 1.5]
+    smooth_prob: 0.15
+    cutmix_prob: 0.3
+    cutmix_alpha: 1.0
+    mixup_prob: 0.3
+    mixup_alpha: 0.4
+
+data:
+  image_size: 224
+  clahe_clip_limit: 0.03
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  kfold_n: 5
+
+experiment:
+  text_mode: ramg           # ramg | template | random | none
+  run_name: main_run
+  run_baselines: true
+  run_ablation: true
+  generate_xai_survey: true
+  n_survey_cases: 20
+
+screening:
+  osteoporosis_threshold: 0.35
+
+paths:
+  mendeley_dir: /kaggle/input/knee-x-ray-osteoporosis-database
+  multiclass_dir: /kaggle/input/multi-class-knee-osteoporosis-x-ray-dataset
+  mtsamples_csv: /kaggle/input/medicaltranscriptions/mtsamples.csv
+  combined_csv: /kaggle/working/data/combined_dataset.csv
+  cache_dir: /kaggle/working/cache
+  checkpoint_dir: /kaggle/working/checkpoints
+  results_dir: /kaggle/working/results
+  ontology_dir: ontology/
+  mlflow_uri: /kaggle/working/mlruns
+  scaler_path: /kaggle/working/cache/scaler.pkl
+  fold_splits: /kaggle/working/cache/fold_splits.json
+  text_cache: /kaggle/working/cache/patient_texts.json
+  bm25_index: /kaggle/working/cache/bm25_index.pkl
+  node_embeddings: /kaggle/working/cache/node_embeddings.npy
+  xai_cases: /kaggle/working/results/xai_cases.json
+  xai_survey: /kaggle/working/results/radiologist_survey.html
+
+disclosure:
+  ground_truth: "QUS-derived T-scores (not DXA gold standard)"
+  intended_use: "Screening tool — not diagnostic replacement"
+  synthetic_features: true
+  ramg_note: "Condition-conditioned context augmentation, not patient-matched EHR"
+  frax_note: "Simplified FRAX algorithm — country tables not available for all subjects"

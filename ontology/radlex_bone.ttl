@@ -1,0 +1,20 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix radlex: <http://www.radlex.org/RID/> .
+
+# RadLex Bone Anatomy Concepts (subset)
+
+radlex:RID49 a owl:Class ;
+    rdfs:label "Femoral neck" ;
+    rdfs:comment "The region of the femur below the head and above the shaft; primary DXA measurement site." .
+
+radlex:RID5729 a owl:Class ;
+    rdfs:label "Trabecular bone" ;
+    rdfs:comment "Spongy bone structure within cortical shell; highly sensitive to osteoporosis-related changes." .
+
+radlex:RID28641 a owl:Class ;
+    rdfs:label "Cortical bone" ;
+    rdfs:comment "Dense outer shell of bone; provides structural support." .
+
+radlex:RID5729 rdfs:subClassOf radlex:RID28641 .
