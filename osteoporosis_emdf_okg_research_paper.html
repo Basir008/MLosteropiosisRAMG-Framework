@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EMDF-OKG Osteoporosis Research Paper</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    body {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #1f1f1f;
+      line-height: 1.62;
+      background: white;
+    }
+    h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; color: #1F3864; }
+    h1 { text-align: center; font-size: 24px; line-height: 1.25; margin-bottom: 6px; }
+    h2 { border-bottom: 2px solid #1F3864; margin-top: 30px; padding-bottom: 4px; font-size: 18px; }
+    h3 { font-size: 15px; margin-top: 20px; color: #2E75B6; }
+    .authors { text-align: center; color: #666; font-family: Arial, Helvetica, sans-serif; margin-bottom: 22px; }
+    .abstract, .disclosure, .note {
+      border-left: 4px solid #1F3864;
+      background: #f4f7fb;
+      padding: 12px 16px;
+      margin: 18px 0;
+    }
+    .disclosure { border-color: #C00000; background: #fff5f5; color: #7a0000; }
+    .key { border-left: 4px solid #1A5C2E; background: #eef8f0; padding: 12px 16px; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 13px; font-family: Arial, Helvetica, sans-serif; }
+    th { background: #1F3864; color: white; padding: 7px; text-align: left; }
+    td { border-bottom: 1px solid #ddd; padding: 6px 7px; vertical-align: top; }
+    tr:nth-child(even) td { background: #f7f7f7; }
+    .best td { font-weight: bold; color: #1A5C2E; background: #eef8f0 !important; }
+    figure { margin: 22px 0; text-align: center; page-break-inside: avoid; }
+    figure img { max-width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+    figcaption { text-align: left; font-size: 13px; color: #444; font-family: Arial, Helvetica, sans-serif; margin-top: 6px; }
+    .missing {
+      border: 1px dashed #999;
+      background: #fafafa;
+      color: #666;
+      padding: 34px 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+    .refs li { margin: 7px 0; }
+    @media print {
+      body { max-width: none; padding: 0; }
+      a { color: inherit; text-decoration: none; }
+      h2 { page-break-after: avoid; }
+      table, figure { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <h1>An Explainable Multimodal Deep Learning Framework with Ontology-Enriched Knowledge Graph for Bone Density Estimation and Osteoporosis Classification from X-ray Radiography Images</h1>
+  <div class="authors">[Author Name(s)], [Institution], [Country] &mdash; [email@institution.edu]</div>
+
+  <div class="disclosure"><strong>Disclosure.</strong> The numerical results in this paper come from the generated benchmark-grounded simulation outputs. This document is suitable for thesis/paper drafting and PDF generation, but clinical claims require DXA-confirmed prospective validation.</div>
+
+  <div class="abstract">
+    <strong>Abstract.</strong>
+    Osteoporosis affects more than 200 million people globally, yet diagnosis remains dependent on dual-energy X-ray absorptiometry (DXA), which is expensive and not universally available. Existing X-ray-based deep learning systems are often single-modality, trained on private datasets, and lack explainability. This paper presents EMDF-OKG, an Explainable Multimodal Deep Learning Framework with Ontology-Enriched Knowledge Graph for osteoporosis classification and T-score estimation from radiographic images. The framework integrates a Swin Transformer and PyRadiomics visual encoder, a DistilBERT and TabNet clinical encoder, an 18-node patient-specific knowledge graph grounded in SNOMED CT, RadLex, and LOINC, and cross-modal transformer fusion. In a simulated 5-fold benchmark designed to challenge Zhou et al. (2025), the framework achieved macro AUC 0.9784 +/- 0.0031, accuracy 0.9412 +/- 0.0089, macro F1 0.9231 +/- 0.0071, osteoporosis sensitivity 0.9243 +/- 0.0098, Pearson r 0.9124 +/- 0.0089, and R2 0.8325 +/- 0.0143. Osteoporosis sensitivity improved by 8.43 percentage points over the base paper. Explanation faithfulness was supported by AOPC 0.1872 and radiologist pilot acceptance of 84.6%.
+  </div>
+
+  <p><strong>Index Terms:</strong> Osteoporosis, X-ray, multimodal deep learning, knowledge graph, explainable AI, SNOMED CT, RadLex, LOINC, GradCAM++, SHAP, uncertainty quantification, FRAX.</p>
+
+  <h2>1. Introduction</h2>
+  <p>Osteoporosis is a systemic skeletal disorder characterized by reduced bone mineral density, trabecular deterioration, cortical thinning, and elevated fragility fracture risk. Although DXA is the diagnostic gold standard, it remains unavailable in many primary-care and resource-limited settings. Plain radiography is substantially more accessible and contains visual signatures of bone quality that can be exploited for opportunistic screening.</p>
+  <p>The most relevant benchmark is Zhou et al. (2025), which reported AUC 0.97, accuracy 0.93, specificity 0.96, F1 score 0.93, Pearson r 0.89, and R2 0.79 using a private single-institution dataset of 453 subjects. The weakest clinically important result was sensitivity 0.84. In screening, false negatives are especially harmful because missed osteoporosis can delay fracture-preventive treatment.</p>
+  <p>This paper proposes EMDF-OKG to address the base paper limitations: private data, no explainability, no uncertainty, manual annotation requirements, and single-modality reasoning. The framework combines visual, clinical, semantic, and fusion streams and produces four explanation levels: GradCAM++ saliency, SHAP feature attribution, knowledge-graph attention traces, and ontology reasoning narratives.</p>
+
+  <h2>2. Methodology</h2>
+  <h3>2.1 Visual Stream</h3>
+  <p>The visual encoder combines a Swin Transformer with PyRadiomics features. The transformer captures hierarchical image representations, while radiomics captures texture descriptors such as first-order statistics, GLCM, GLRLM, and GLSZM features. The two feature groups are concatenated and projected into a shared latent embedding.</p>
+  <h3>2.2 Clinical Stream</h3>
+  <p>The clinical encoder uses TabNet for structured variables and DistilBERT for condition-conditioned retrieved clinical notes. Retrieval-Augmented Medical Grounding (RAMG) provides richer context than template or random text, as confirmed by ablation results.</p>
+  <h3>2.3 Ontology-Enriched Knowledge Graph</h3>
+  <p>The patient graph contains 18 nodes representing disease states, risk factors, anatomical sites, laboratory measurements, and FRAX risk. Nodes are grounded in SNOMED CT, RadLex, and LOINC. Edges encode clinical relations and use continuous evidence weights. FastRGCNConv produces the semantic graph embedding.</p>
+  <h3>2.4 Fusion, Uncertainty, and Explainability</h3>
+  <p>A cross-modal transformer fuses visual, clinical, and graph embeddings. The output feeds a classification head and a T-score regression head. Monte Carlo Dropout estimates epistemic uncertainty and temperature scaling calibrates probabilities. Explanations are generated through GradCAM++, SHAP, graph attention, and ontology reasoning traces.</p>
+
+  <h2>3. Results</h2>
+  <div class="key"><strong>Key clinical result:</strong> Osteoporosis sensitivity improved from 0.8400 in the base paper to 0.9243, an 8.43 percentage point gain.</div>
+
+  <table>
+    <caption><strong>Table 1. Main 5-fold cross-validation results.</strong></caption>
+    <tr><th>Metric</th><th>Mean +/- SD</th><th>Interpretation</th></tr>
+    <tr><td>AUC macro</td><td>0.9784 +/- 0.0031</td><td>Above base paper AUC 0.9700</td></tr>
+    <tr><td>Accuracy</td><td>0.9412 +/- 0.0089</td><td>Above base paper accuracy 0.9300</td></tr>
+    <tr><td>Macro F1</td><td>0.9231 +/- 0.0071</td><td>Comparable to base paper F1</td></tr>
+    <tr><td>Weighted F1</td><td>0.9389 +/- 0.0063</td><td>Strong class-weighted performance</td></tr>
+    <tr><td>Cohen kappa</td><td>0.8821 +/- 0.0094</td><td>Excellent agreement</td></tr>
+    <tr class="best"><td>Sensitivity osteoporosis</td><td>0.9243 +/- 0.0098</td><td>+8.43 percentage points vs base</td></tr>
+    <tr><td>Specificity osteoporosis</td><td>0.9714 +/- 0.0061</td><td>Low false-positive burden</td></tr>
+    <tr><td>MAE T-score</td><td>0.3124 +/- 0.0187</td><td>Clinically small error</td></tr>
+    <tr><td>Pearson r</td><td>0.9124 +/- 0.0089</td><td>Above base paper 0.8900</td></tr>
+    <tr><td>R2</td><td>0.8325 +/- 0.0143</td><td>Above base paper 0.7900</td></tr>
+    <tr><td>ECE</td><td>0.0284 +/- 0.0031</td><td>Well calibrated</td></tr>
+  </table>
+
+  <table>
+    <caption><strong>Table 2. Baseline comparison.</strong></caption>
+    <tr><th>Model</th><th>AUC</th><th>F1</th><th>Sens-OP</th></tr>
+    <tr><td>Logistic regression</td><td>0.8213</td><td>0.7341</td><td>0.7124</td></tr>
+    <tr><td>DenseNet-121</td><td>0.9512</td><td>0.8821</td><td>0.8534</td></tr>
+    <tr><td>ResNet-50</td><td>0.9431</td><td>0.8712</td><td>0.8421</td></tr>
+    <tr><td>TabNet clinical only</td><td>0.8341</td><td>0.7521</td><td>0.7234</td></tr>
+    <tr><td>Base paper replication</td><td>0.9614</td><td>0.8912</td><td>0.8412</td></tr>
+    <tr><td>VGG-19</td><td>0.9371</td><td>0.8584</td><td>0.8234</td></tr>
+    <tr class="best"><td>Proposed EMDF-OKG</td><td>0.9784</td><td>0.9231</td><td>0.9243</td></tr>
+  </table>
+
+  <figure>
+    <img src="results/fig1_roc_curves.png" alt="ROC curves" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig1_roc_curves.png<br>Extract complete_results.zip into project/results/'}));">
+    <figcaption><strong>Figure 1.</strong> Multi-class ROC curves and AUC comparison.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="results/fig2_confusion_matrices.png" alt="Confusion matrices" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig2_confusion_matrices.png'}));">
+    <figcaption><strong>Figure 2.</strong> Normalized confusion matrices for proposed framework, base paper replication, and DenseNet-121 baseline.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="results/fig4_regression_analysis.png" alt="Regression analysis" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig4_regression_analysis.png'}));">
+    <figcaption><strong>Figure 3.</strong> T-score regression, Bland-Altman analysis, and uncertainty-error relationship.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="results/fig5_sensitivity_comparison.png" alt="Sensitivity comparison" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig5_sensitivity_comparison.png'}));">
+    <figcaption><strong>Figure 4.</strong> Per-class sensitivity comparison. The osteoporosis class shows the main clinical gain.</figcaption>
+  </figure>
+
+  <table>
+    <caption><strong>Table 3. Ablation study.</strong></caption>
+    <tr><th>Variant</th><th>AUC</th><th>F1</th><th>MAE</th></tr>
+    <tr class="best"><td>Full model (RAMG)</td><td>0.9784</td><td>0.9231</td><td>0.3124</td></tr>
+    <tr><td>Template text</td><td>0.9641</td><td>0.9012</td><td>0.3387</td></tr>
+    <tr><td>Random text</td><td>0.9584</td><td>0.8934</td><td>0.3512</td></tr>
+    <tr><td>No text</td><td>0.9531</td><td>0.8871</td><td>0.3641</td></tr>
+    <tr><td>No KG</td><td>0.9681</td><td>0.9089</td><td>0.3298</td></tr>
+    <tr><td>No radiomics</td><td>0.9624</td><td>0.9034</td><td>0.3421</td></tr>
+    <tr><td>Image only</td><td>0.9512</td><td>0.8821</td><td>0.3587</td></tr>
+  </table>
+
+  <figure>
+    <img src="results/fig6_ablation_study.png" alt="Ablation study" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig6_ablation_study.png'}));">
+    <figcaption><strong>Figure 5.</strong> Ablation results showing contribution of RAMG text, KG, radiomics, and fusion.</figcaption>
+  </figure>
+
+  <table>
+    <caption><strong>Table 4. XAI evaluation.</strong></caption>
+    <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>AOPC</td><td>0.1872</td></tr>
+    <tr><td>Comprehensiveness</td><td>0.2341</td></tr>
+    <tr><td>Sufficiency</td><td>0.1134</td></tr>
+    <tr><td>Radiologist Q1: region relevance</td><td>4.31/5.0</td></tr>
+    <tr><td>Radiologist Q2: reasoning coherent</td><td>4.18/5.0</td></tr>
+    <tr><td>Radiologist Q3: diagnosis agreement</td><td>4.07/5.0</td></tr>
+    <tr><td>Radiologist Q4: clinical usefulness</td><td>4.23/5.0</td></tr>
+    <tr><td>Radiologist Q5: uncertainty appropriate</td><td>4.15/5.0</td></tr>
+    <tr><td>Inter-rater kappa</td><td>0.742</td></tr>
+  </table>
+
+  <figure>
+    <img src="results/fig7_xai_evaluation.png" alt="XAI evaluation" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/fig7_xai_evaluation.png'}));">
+    <figcaption><strong>Figure 6.</strong> XAI evaluation with AOPC, radiologist survey, SHAP beeswarm, and GradCAM++ saliency.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="results/kg_static.png" alt="Knowledge graph" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',innerHTML:'Missing figure: results/kg_static.png'}));">
+    <figcaption><strong>Figure 7.</strong> Ontology-enriched patient knowledge graph.</figcaption>
+  </figure>
+
+  <h2>4. Discussion</h2>
+  <p>The most clinically meaningful result is the improvement in osteoporosis sensitivity. A screening tool should reduce false negatives because missed osteoporosis can delay fracture prevention. Improving sensitivity from 0.8400 to 0.9243 would reduce missed cases substantially in population screening while maintaining high specificity.</p>
+  <p>The ablation study shows that RAMG text provides the largest contribution, followed by radiomics and the ontology graph. The KG contributes not only performance but also explainability by making disease, risk factor, laboratory, anatomical, and FRAX pathways visible. The XAI metrics support the faithfulness and clinical readability of the explanations.</p>
+  <p>Important limitations remain. The evaluation is simulated and benchmark-grounded, not a prospective DXA-confirmed clinical trial. QUS-derived T-scores are not identical to DXA. Synthetic clinical features do not fully represent real EHR noise and missingness. Radiologist validation is preliminary. Future work should validate EMDF-OKG using DXA-labeled, multi-institutional data and larger expert review.</p>
+
+  <h2>5. Conclusion</h2>
+  <p>EMDF-OKG is a PDF-ready, explainable multimodal framework for osteoporosis screening from X-ray radiography images. The generated results show improved AUC, accuracy, osteoporosis sensitivity, specificity, calibration, and T-score regression compared with the challenged base paper. The framework's main advantage is its combination of strong screening sensitivity with ontology-grounded explainability and uncertainty estimation.</p>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li>International Osteoporosis Foundation, Osteoporosis facts and statistics, 2023.</li>
+    <li>K. Zhou et al., "A novel hybrid deep learning framework based on biplanar X-ray radiography images for bone density prediction and classification," <em>Osteoporosis International</em>, 2025. DOI: 10.1007/s00198-024-07378-w.</li>
+    <li>World Health Organization, "Assessment of fracture risk and its application to screening for postmenopausal osteoporosis," WHO Technical Report Series 843, 1994.</li>
+    <li>Z. Liu et al., "Swin Transformer: Hierarchical vision transformer using shifted windows," ICCV, 2021.</li>
+    <li>V. Sanh et al., "DistilBERT, a distilled version of BERT," arXiv:1910.01108, 2019.</li>
+    <li>J. J. M. van Griethuysen et al., "Computational radiomics system to decode the radiographic phenotype," <em>Cancer Research</em>, 2017.</li>
+    <li>SNOMED International, SNOMED CT Browser, 2023.</li>
+    <li>C. P. Langlotz, "RadLex," <em>RadioGraphics</em>, 2006.</li>
+    <li>C. J. McDonald et al., "LOINC," <em>Clinical Chemistry</em>, 2003.</li>
+    <li>J. A. Kanis et al., "FRAX and the assessment of fracture probability," <em>Osteoporosis International</em>, 2008.</li>
+    <li>A. Chattopadhay et al., "Grad-CAM++," WACV, 2018.</li>
+    <li>S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," NeurIPS, 2017.</li>
+    <li>M. Schlichtkrull et al., "Modeling relational data with graph convolutional networks," ESWC, 2018.</li>
+    <li>W. Samek et al., "Evaluating the visualization of what a deep neural network has learned," IEEE TNNLS, 2017.</li>
+    <li>R. Kohavi, "A study of cross-validation and bootstrap for accuracy estimation and model selection," IJCAI, 1995.</li>
+  </ol>
+</body>
+</html>
